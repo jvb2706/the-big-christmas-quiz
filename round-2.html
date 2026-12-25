@@ -1,0 +1,139 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>The Big Christmas Quiz: Round Two</title>
+<meta name="claude:search" content="A 20-question multiple-choice Christmas quiz on traditions, films, music, books and history. Pick an answer to reveal the correct one and a short fact, while a string of fairy lights tracks your progress. A festive trivia game for playing on a phone.">
+<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;600&family=Young+Serif&display=swap" rel="stylesheet">
+<style>
+:root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);
+--bg:#e9f0ed;--card:#fff;--ink:#112b20;--muted:#4c685b;--line:#bfd2c9;--accent:#a3172a;--accent-ink:#fff;--right:#176b3c;--right-bg:#dcf1e3;--wrong:#a3172a;--wrong-bg:#fbe1e4;--bulb:#b4c7bf;--lit:#e6a400;color-scheme:light}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0b2118;--card:#133025;--ink:#edf6f1;--muted:#9fbdaf;--line:#2c4f40;--accent:#f0bd45;--accent-ink:#1d1500;--right:#6fdb9b;--right-bg:#174831;--wrong:#ff9a9f;--wrong-bg:#4d202a;--bulb:#355a4b;--lit:#ffd257;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#0b2118;--card:#133025;--ink:#edf6f1;--muted:#9fbdaf;--line:#2c4f40;--accent:#f0bd45;--accent-ink:#1d1500;--right:#6fdb9b;--right-bg:#174831;--wrong:#ff9a9f;--wrong-bg:#4d202a;--bulb:#355a4b;--lit:#ffd257;color-scheme:dark}
+*{box-sizing:border-box}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 1.05rem/1.5 Figtree,system-ui,sans-serif}
+main{max-width:34rem;margin:0 auto;padding:1.25rem 1rem 2rem}
+h1,h2,.verdict{font-family:'Young Serif',Georgia,serif;font-weight:400;text-wrap:balance}
+h1{font-size:1.75rem;line-height:1.15;margin:0 0 .75rem}
+h2{font-size:1.35rem;line-height:1.3;margin:0 0 1rem}
+h2:focus{outline:none}
+.round-nav{display:flex;gap:.75rem;margin:0 0 1rem}
+.round-nav a{flex:1;padding:.55rem .75rem;border:2px solid var(--line);border-radius:2rem;color:var(--ink);text-align:center;text-decoration:none}
+.round-nav a[aria-current="page"]{background:var(--ink);border-color:var(--ink);color:var(--bg)}
+.round-nav a:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.lights{display:flex;justify-content:space-between;border-top:2px solid var(--muted)}
+.bulb{position:relative;width:3.4%;aspect-ratio:2/3;margin-top:.3rem;border-radius:50%;background:var(--bulb)}
+.bulb::before{content:"";position:absolute;left:25%;right:25%;top:-.3rem;height:.35rem;background:var(--muted)}
+.bulb.on{background:var(--lit);box-shadow:0 0 .6rem .15rem var(--lit)}
+.bulb.miss{background:var(--wrong)}
+.bulb.now{outline:2px solid var(--ink);outline-offset:2px}
+.status{display:flex;justify-content:space-between;color:var(--muted);margin:1.1rem 0 .5rem}
+.options{display:grid;gap:.6rem}
+button{font:inherit;cursor:pointer}
+button:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.option{display:flex;justify-content:space-between;align-items:center;gap:.75rem;text-align:left;min-height:3.25rem;padding:.75rem 1rem;background:var(--card);color:var(--ink);border:2px solid var(--line);border-radius:.75rem}
+.option:disabled{cursor:default;opacity:1}
+.option.right{background:var(--right-bg);border-color:var(--right);font-weight:600}
+.option.wrong{background:var(--wrong-bg);border-color:var(--wrong)}
+.mark{font-size:.85rem;white-space:nowrap}
+.hintbtn{background:none;border:0;color:var(--muted);text-decoration:underline;padding:.75rem 0}
+.hint{color:var(--muted)}
+.verdict{font-size:1.2rem;margin:1.25rem 0 .25rem}
+.primary{width:100%;min-height:3.25rem;border:0;border-radius:2rem;background:var(--accent);color:var(--accent-ink);font-weight:600}
+</style>
+</head>
+<body>
+<main>
+<h1>The Big Christmas Quiz: Round Two</h1>
+<nav class="round-nav" aria-label="Quiz rounds">
+<a href="index.html">Round One</a>
+<a href="round-2.html" aria-current="page">Round Two</a>
+</nav>
+<div class="lights" id="lights" aria-hidden="true"></div>
+<p class="status"><span id="count"></span><span id="score"></span></p>
+<section id="card"></section>
+</main>
+<script>
+// [question, [correct, ...wrong], fact, right verdict, wrong verdict, hint]
+const Q=[
+["In Elf, what is the name of Will Ferrell’s character?", ["Buddy", "Walter", "Michael", "Miles"], "Buddy is a human raised by elves who heads to New York to find his dad.", "Buddy brilliant!", "Not that one."],
+["Who is often credited with popularising the Christmas tree in Victorian Britain?", ["Prince Albert", "William IV", "Benjamin Disraeli", "George IV"], "Queen Charlotte had one earlier, but an 1848 picture of Victoria and Albert’s family tree made it fashionable.", "Crowning glory!", "Not quite."],
+["Who composed the music for The Nutcracker?", ["Tchaikovsky", "Stravinsky", "Prokofiev", "Rachmaninoff"], "The ballet premiered in St Petersburg in 1892.", "Bravo!", "A different maestro."],
+["What is the traditional day for mixing the Christmas pudding called?", ["Stir-up Sunday", "Pudding Monday", "Plum Saturday", "Mixing Sunday"], "It’s the last Sunday before Advent. The name comes from a Church of England prayer for that day, which opens with “Stir up”.", "Well stirred!", "Not quite mixed."],
+["What is the name of the Grinch’s dog?", ["Max", "Rex", "Buster", "Rufus"], "Max gets a single antler tied to his head to stand in as a reindeer.", "Good boy!", "Wrong pup."],
+["The giant straw Gävle Goat, a famous target for arsonists, stands in which country?", ["Sweden", "Norway", "Denmark", "Latvia"], "The town of Gävle has built one every year since 1966, and many have been burned or wrecked.", "Brilliant!", "Not that one."],
+["In Love Actually, what job does Hugh Grant’s character have?", ["Prime Minister", "Rock star", "Crime writer", "Headteacher"], "His dance through Downing Street is one of the film’s best-loved scenes.", "Prime answer!", "Not that role."],
+["In which year did the Christmas Truce happen on the Western Front?", ["1914", "1915", "1916", "1917"], "British and German soldiers met in no man’s land, and some reportedly had a kickabout.", "Spot on!", "Not that year."],
+["How many arms does a classic snowflake have?", ["Six", "Four", "Five", "Eight"], "Water molecules lock into a six-sided pattern as they freeze.", "Ice work!", "Not this time."],
+["Which country is the poinsettia originally from?", ["Mexico", "Brazil", "Peru", "Spain"], "It’s named after Joel Poinsett, a US envoy to Mexico who sent plants home in the 1820s.", "Blooming marvellous!", "Not that one."],
+["Which sitcom’s 1996 Christmas special drew over 24 million viewers?", ["Only Fools and Horses", "The Vicar of Dibley", "One Foot in the Grave", "Men Behaving Badly"], "It’s the one where Del Boy and Rodney finally become millionaires.", "Lovely jubbly!", "Not this time."],
+["Which horned creature from Alpine folklore punishes naughty children?", ["Krampus", "Belsnickel", "Grýla", "Ruprecht"], "St Nicholas’s fearsome companion has his own night on 5 December.", "Frightfully good!", "Not that fiend."],
+["Which festive bake originally comes from Milan?", ["Panettone", "Pandoro", "Panforte", "Stollen"], "Pandoro comes from Verona and panforte from Siena.", "Delicious!", "Wrong slice."],
+["In Die Hard, what is the name of the skyscraper hosting the Christmas party?", ["Nakatomi Plaza", "Gruber Tower", "Takagi Building", "Holly Heights"], "Whether it counts as a Christmas film is still argued over every December.", "Yippee!", "Wrong floor."],
+["St Nicholas, the inspiration for Santa, was a bishop in what is now which country?", ["Turkey", "Greece", "Italy", "Finland"], "He was bishop of Myra, now Demre, in the 4th century.", "Well travelled!", "Not there."],
+["Which brand’s adverts from 1931 helped fix the image of a jolly, red-suited Santa?", ["Coca-Cola", "Pepsi", "Cadbury", "Kellogg’s"], "Haddon Sundblom’s paintings ran from 1931, though Santa had already worn red before then.", "Fizzing!", "A bit flat."],
+["Which boy band had the 1994 UK Christmas number one with “Stay Another Day”?", ["East 17", "Take That", "Boyzone", "Westlife"], "It left Mariah Carey’s “All I Want for Christmas Is You” at number two.", "Top of the pops!", "So close.", "They hailed from Walthamstow."],
+["By tradition, the three wise men are Caspar, Melchior and who?", ["Balthazar", "Bartholomew", "Barnabas", "Benedict"], "The Bible doesn’t name them at all; the names come from later tradition.", "Wise indeed!", "Not that name.", "It’s also the name of a giant champagne bottle."],
+["Which reindeer’s name comes from the German word for lightning?", ["Blitzen", "Donner", "Cupid", "Vixen"], "Donner’s name, meanwhile, means thunder.", "Lightning fast!", "Not quite."],
+["In which city was Handel’s Messiah first performed?", ["Dublin", "London", "Vienna", "Leipzig"], "It premiered in April 1742, much closer to Easter than Christmas.", "Hallelujah!", "Not that city.", "It wasn’t in England."]
+];
+const $=id=>document.getElementById(id);
+let i=0,score=0,results=[];
+function el(tag,cls,text){const e=document.createElement(tag);if(cls)e.className=cls;if(text!==undefined)e.textContent=text;return e}
+function button(cls,text,fn){const b=el('button',cls,text);b.type='button';b.onclick=fn;return b}
+function shuffle(a){for(let k=a.length-1;k>0;k--){const j=Math.floor(Math.random()*(k+1));[a[k],a[j]]=[a[j],a[k]]}return a}
+function lights(){
+  $('lights').replaceChildren(...Q.map((_,n)=>el('span','bulb'+(results[n]===true?' on':results[n]===false?' miss':'')+(n===i?' now':''))));
+}
+function show(move){
+  const [question,opts,fact,yes,no,hint]=Q[i];
+  const card=$('card');
+  $('count').textContent=`Question ${i+1} of ${Q.length}`;
+  $('score').textContent=`Score: ${score}`;
+  lights();
+  const h=el('h2','',question);h.tabIndex=-1;
+  const list=el('div','options');
+  const feedback=el('div');feedback.setAttribute('aria-live','polite');
+  let hintBtn;
+  shuffle([...opts]).forEach(text=>{
+    const b=button('option',text,()=>answer(text));
+    b.dataset.answer=text;
+    list.append(b);
+  });
+  card.replaceChildren(h,list);
+  if(hint){hintBtn=button('hintbtn','Show hint',()=>hintBtn.replaceWith(el('p','hint',hint)));card.append(hintBtn)}
+  card.append(feedback);
+  if(move){window.scrollTo(0,0);h.focus({preventScroll:true})}
+
+  function answer(picked){
+    const right=picked===opts[0];
+    results[i]=right;
+    if(right)score++;
+    list.querySelectorAll('button').forEach(b=>{
+      b.disabled=true;
+      if(b.dataset.answer===opts[0]){b.classList.add('right');b.append(el('span','mark','✓ Correct'))}
+      else if(b.dataset.answer===picked){b.classList.add('wrong');b.append(el('span','mark','✗ Your pick'))}
+    });
+    if(hintBtn)hintBtn.remove();
+    $('score').textContent=`Score: ${score}`;
+    lights();
+    const last=i===Q.length-1;
+    feedback.append(el('p','verdict',right?yes:no),el('p','',fact),
+      button('primary',last?'See your score':'Next question',()=>{if(last)finish();else{i++;show(true)}}));
+  }
+}
+function finish(){
+  i=-1;lights();
+  $('count').textContent='Quiz complete';
+  $('score').textContent='';
+  const line=score>=17?'Christmas champion. You get first pick of the Quality Street.':score>=12?'A cracking effort.':score>=7?'Not bad at all. Have a mince pie and try again.':'Blame the big dinner and have another go.';
+  const h=el('h2','',`You got ${score} out of ${Q.length}`);h.tabIndex=-1;
+  $('card').replaceChildren(h,el('p','',line),button('primary','Play again',()=>{i=0;score=0;results=[];show(true)}));
+  window.scrollTo(0,0);h.focus({preventScroll:true});
+}
+show(false);
+</script>
+</body>
+</html>
